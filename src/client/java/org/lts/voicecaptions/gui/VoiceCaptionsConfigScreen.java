@@ -18,7 +18,6 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import org.lts.voicecaptions.VoiceCaptionsConfig;
 import org.lts.voicecaptions.VoiceCaptionsManager;
@@ -181,7 +180,7 @@ public final class VoiceCaptionsConfigScreen extends Screen {
         EditBox box = new EditBox(this.font, x + labelWidth, y, width - labelWidth, FIELD_HEIGHT, Component.translatable(key));
         box.setMaxLength(maxLength);
         box.setValue(value == null ? "" : value);
-        box.setTooltip(fieldTooltip(key));
+        box.setTooltip(Tooltip.create(Component.translatable(key + ".tooltip")));
         box.setResponder(ignored -> validate());
         addRenderableWidget(box);
         fields.add(new Field(box, key, x, y + 6, valid, commit,
@@ -194,7 +193,7 @@ public final class VoiceCaptionsConfigScreen extends Screen {
         EditBox box = new EditBox(this.font, x + width - boxWidth, y, boxWidth, FIELD_HEIGHT, Component.translatable(key));
         box.setMaxLength(6);
         box.setValue(Integer.toString(value));
-        box.setTooltip(fieldTooltip(key));
+        box.setTooltip(Tooltip.create(Component.translatable(key + ".tooltip")));
         box.setResponder(ignored -> validate());
         addRenderableWidget(box);
         fields.add(new Field(box, key, x, y + 6, text -> parseInt(text) != null && parseInt(text) >= min && parseInt(text) <= max,
@@ -208,35 +207,13 @@ public final class VoiceCaptionsConfigScreen extends Screen {
         EditBox box = new EditBox(this.font, x + width - boxWidth, y, boxWidth, FIELD_HEIGHT, Component.translatable(key));
         box.setMaxLength(6);
         box.setValue(formatDouble(value));
-        box.setTooltip(fieldTooltip(key));
+        box.setTooltip(Tooltip.create(Component.translatable(key + ".tooltip")));
         box.setResponder(ignored -> validate());
         addRenderableWidget(box);
         fields.add(new Field(box, key, x, y + 6,
                 text -> parseDouble(text) != null && parseDouble(text) >= min && parseDouble(text) <= max,
                 (config, text) -> setter.accept(config, parseDouble(text)),
                 Component.translatable("voicecaptions.error.range", formatDouble(min), formatDouble(max))));
-    }
-
-    private static Tooltip fieldTooltip(String key) {
-        var description = Component.translatable(key + ".tooltip");
-        if (!Language.getInstance().has(key + ".short")) {
-            return Tooltip.create(description);
-        }
-        return Tooltip.create(Component.translatable(key).append("\n").append(description));
-    }
-
-    private String fieldLabel(String key, int available) {
-        String full = Component.translatable(key).getString();
-        if (this.font.width(full) <= available || available <= 12) {
-            return full;
-        }
-        if (Language.getInstance().has(key + ".short")) {
-            String shortLabel = Component.translatable(key + ".short").getString();
-            if (this.font.width(shortLabel) <= available) {
-                return shortLabel;
-            }
-        }
-        return this.font.plainSubstrByWidth(full, available - this.font.width("…")) + "…";
     }
 
     private void toggle(int x, int y, int width, String key, Function<VoiceCaptionsConfig, Boolean> getter,
@@ -430,9 +407,12 @@ public final class VoiceCaptionsConfigScreen extends Screen {
         graphics.centeredText(this.font, this.title, this.width / 2, 10, 0xFFFFFFFF);
         for (Field field : fields) {
             int labelRight = field.box().getX() - 6;
+            String label = Component.translatable(field.labelKey()).getString();
             int available = labelRight - field.labelX() - 4;
-            graphics.text(this.font, fieldLabel(field.labelKey(), available), field.labelX() + 4, field.labelY(),
-                    TEXT_LABEL, false);
+            if (this.font.width(label) > available && available > 12) {
+                label = this.font.plainSubstrByWidth(label, available - this.font.width("…")) + "…";
+            }
+            graphics.text(this.font, label, field.labelX() + 4, field.labelY(), TEXT_LABEL, false);
         }
         int messageY = this.height - 44;
         if (!validationError.isBlank()) {
