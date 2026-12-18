@@ -40,6 +40,28 @@ loom {
     }
 }
 
+def addonMetadataDir = layout.buildDirectory.dir("generated/sources/voiceCaptionsAddon/java")
+def addonVersionSource = tasks.register("generateAddonVersion") {
+    inputs.property("modVersion", modVersion)
+    outputs.dir(addonMetadataDir)
+    doLast {
+        if (!(modVersion ==~ /[0-9A-Za-z.+-]+/)) {
+            throw new GradleException("Invalid addon version: " + modVersion)
+        }
+        def source = addonMetadataDir.get().file("org/lts/voicecaptions/plasmo/VoiceCaptionsBuildInfo.java").asFile
+        source.parentFile.mkdirs()
+        source.setText("""package org.lts.voicecaptions.plasmo;
+
+final class VoiceCaptionsBuildInfo {
+    public static final String VERSION = "${modVersion}";
+
+    private VoiceCaptionsBuildInfo() {}
+}
+""", "UTF-8")
+    }
+}
+sourceSets.client.java.srcDir(files(addonMetadataDir).builtBy(addonVersionSource))
+
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
@@ -95,6 +117,7 @@ test {
 }
 
 jar {
+    archiveFileName = "${project.archives_base_name}-${modVersion}-mc${project.minecraft_version}-fabric.jar"
     from("LICENSE") {
         rename { "${it}_${licenseArchiveName}" }
     }
