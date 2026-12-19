@@ -15,6 +15,22 @@ Recognition picks the engine on its own: the Ryzen AI NPU when its server runs, 
 
 **Руководство / User guide:** [Русский](docs/USER_GUIDE_RU.md) · [English](docs/USER_GUIDE_EN.md)
 
+<!-- lts-field-kit-art:start -->
+
+## Как это работает
+
+Иллюстрации принципа работы, не скриншоты игры.
+
+![Один игрок спрашивает про факелы, второй протягивает ему факел.](docs/media/lts-field-kit/01.png)
+
+*Реплики видны прямо над игроками. Чем дальше собеседник, тем мельче текст.*
+
+![Звуковая волна проходит через локальный Whisper и становится текстом.](docs/media/lts-field-kit/02.png)
+
+*Whisper получает звук из Plasmo Voice и превращает речь других игроков в субтитры.*
+
+<!-- lts-field-kit-art:end -->
+
 ## Русский
 
 ### Что это
